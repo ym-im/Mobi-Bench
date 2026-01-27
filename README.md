@@ -1,6 +1,7 @@
 # MobiBench
 
 This repository is an implementation of the code for the MobiBench
+https://arxiv.org/abs/2512.12634
 
 ## Overview
 
