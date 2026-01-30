@@ -1,0 +1,31 @@
+[project]
+name = "mobibench"
+version = "0.1.0"
+description = "Mobile UI Agent Benchmark Framework"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+
+dependencies = [
+    "absl-py>=2.0.0",
+    "numpy>=1.24.0",
+    "openai>=1.0.0",
+    "pillow>=10.0.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.28.0",
+    "termcolor>=2.0.0",
+]
+
+[project.optional-dependencies]
+vision = [
+    "opencv-python>=4.8.0",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "ultralytics>=8.0.0",
+    "easyocr>=1.7.0",
+    "supervision>=0.16.0",
+    "transformers>=4.30.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["modules", "environment", "benchmark"]

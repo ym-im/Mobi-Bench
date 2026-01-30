@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/opt/homebrew/bin/python3.11:*)",
+      "Bash(brew list:*)",
+      "Bash(brew install:*)",
+      "Bash(echo:*)",
+      "Bash(export PYENV_ROOT=\"$HOME/.pyenv\")",
+      "Bash(export PATH=\"$PYENV_ROOT/bin:$PATH\")",
+      "Bash(pyenv install:*)",
+      "Bash(pip --version:*)",
+      "Bash(uv run python:*)",
+      "Bash(python3:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
