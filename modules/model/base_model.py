@@ -55,10 +55,21 @@ class GPTWrapper(Model):
     - output: response.output_text
     """
 
-    def __init__(self, name: str, temperature: float = 0.0, use_openrouter: bool = False):
+    def __init__(
+        self,
+        name: str,
+        temperature: float = 0.0,
+        use_openrouter: bool = False,
+        reasoning_effort: Optional[str] = None,
+        text_verbosity: Optional[str] = None,
+    ):
         super().__init__(name)
         self.model_name = name
         self.temperature = temperature
+        # Reasoning models (e.g. gpt-5.1): "none" | "low" | "medium" | "high". None keeps the old behaviour.
+        self.reasoning_effort = reasoning_effort or None
+        # Responses API text verbosity: "low" | "medium" | "high". None leaves the API default.
+        self.text_verbosity = text_verbosity or None
         self.use_openrouter = use_openrouter
 
         if use_openrouter:
@@ -78,6 +89,33 @@ class GPTWrapper(Model):
                     "OpenAI API 키를 OPENAI_API_KEY 환경 변수에 설정해주세요."
                 )
             self.client = OpenAI(api_key=OPENAI_API_KEY)
+
+    def _uses_reasoning(self) -> bool:
+        return self.reasoning_effort is not None and self.reasoning_effort != "none"
+
+    def _responses_kwargs(self) -> dict:
+        """Extra arguments for responses.create().
+
+        Reasoning models reject `temperature` when reasoning is on, so it is
+        only sent when no reasoning effort (or "none") is requested.
+        """
+        kwargs = {}
+        if not self._uses_reasoning():
+            kwargs["temperature"] = self.temperature
+        if self.reasoning_effort is not None:
+            kwargs["reasoning"] = {"effort": self.reasoning_effort}
+        if self.text_verbosity is not None:
+            kwargs["text"] = {"verbosity": self.text_verbosity}
+        return kwargs
+
+    def _chat_kwargs(self) -> dict:
+        """Extra arguments for chat.completions.create() via OpenRouter."""
+        kwargs = {}
+        if not self._uses_reasoning():
+            kwargs["temperature"] = self.temperature
+        if self.reasoning_effort is not None:
+            kwargs["extra_body"] = {"reasoning": {"effort": self.reasoning_effort}}
+        return kwargs
 
     def query(self, prompt: str, conversation: Optional[list[dict]] = None) -> tuple[str, dict]:
         """Queries the language model with a text prompt using Responses API."""
@@ -106,7 +144,7 @@ class GPTWrapper(Model):
                     response = self.client.chat.completions.create(
                         model=self.model_name,
                         messages=input_items,
-                        temperature=self.temperature,
+                        **self._chat_kwargs(),
                     )
                     result = response.choices[0].message.content.strip()
                     metadata = getattr(response, 'response_headers', {})
@@ -115,7 +153,7 @@ class GPTWrapper(Model):
                     response = self.client.responses.create(
                         model=self.model_name,
                         input=input_items,
-                        temperature=self.temperature,
+                        **self._responses_kwargs(),
                     )
                     result = response.output_text.strip()
                     metadata = {"id": response.id, "model": response.model}
@@ -218,7 +256,7 @@ class GPTWrapper(Model):
                     response = self.client.chat.completions.create(
                         model=self.model_name,
                         messages=messages,
-                        temperature=self.temperature,
+                        **self._chat_kwargs(),
                         top_p=0,
                         frequency_penalty=0,
                         presence_penalty=0,
@@ -254,7 +292,7 @@ class GPTWrapper(Model):
                     response = self.client.responses.create(
                         model=self.model_name,
                         input=input_items,
-                        temperature=self.temperature,
+                        **self._responses_kwargs(),
                     )
 
                     result = response.output_text.strip()

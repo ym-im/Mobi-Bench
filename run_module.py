@@ -34,6 +34,24 @@ _SUMMARY_MODEL_NAME = flags.DEFINE_string("summary_model_name", "gpt-5.2", "The 
 _SOM_MODE = flags.DEFINE_string("som_mode", "som", "Whether to use som or nosom mode")
 _SAVE_SCREENSHOTS = flags.DEFINE_bool("save_screenshots", False, "Whether to persist screenshots during execution")
 _USE_OPENROUTER = flags.DEFINE_bool("use_openrouter", False, "Use OpenRouter API instead of OpenAI Responses API")
+_REASONING_EFFORT = flags.DEFINE_string(
+    "reasoning_effort", "",
+    "Reasoning effort for reasoning models such as gpt-5.1 (none|low|medium|high). Empty = do not send.",
+)
+_TEXT_VERBOSITY = flags.DEFINE_string(
+    "text_verbosity", "",
+    "Responses API text verbosity (low|medium|high). Empty = API default.",
+)
+
+
+def _new_model(name: str) -> "GPTWrapper":
+    """Builds a model wrapper with the shared API and reasoning settings."""
+    return GPTWrapper(
+        name,
+        use_openrouter=_USE_OPENROUTER.value,
+        reasoning_effort=_REASONING_EFFORT.value or None,
+        text_verbosity=_TEXT_VERBOSITY.value or None,
+    )
 
 
 def load_prompt_module(agent_name: str = None):
@@ -66,7 +84,7 @@ def _get_parser():
 def _get_model():
     """Initialize main model."""
     print(f"Initializing main model (OpenRouter={_USE_OPENROUTER.value})")
-    return GPTWrapper(_MODEL_NAME.value, use_openrouter=_USE_OPENROUTER.value)
+    return _new_model(_MODEL_NAME.value)
 
 
 def _get_reflection_model():
@@ -74,7 +92,7 @@ def _get_reflection_model():
     if _REFLECTION_NAME.value == "no_reflection":
         return None
     print("Initializing reflection model")
-    return GPTWrapper(_REFLECTION_MODEL_NAME.value, use_openrouter=_USE_OPENROUTER.value)
+    return _new_model(_REFLECTION_MODEL_NAME.value)
 
 
 def _get_summary_model():
@@ -82,7 +100,7 @@ def _get_summary_model():
     if _SUMMARY_NAME.value in ["none", "no_summary"]:
         return None
     print("Initializing summary model")
-    return GPTWrapper(_SUMMARY_MODEL_NAME.value, use_openrouter=_USE_OPENROUTER.value)
+    return _new_model(_SUMMARY_MODEL_NAME.value)
 
 
 def _optimize_model_instances(main_model, reflection_model, summary_model):
