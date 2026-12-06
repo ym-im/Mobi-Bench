@@ -36,6 +36,18 @@ uv run python run_module.py --model_name gpt-4o --som_mode som
 uv run python run_module.py --model_name openai/gpt-4o --use_openrouter --som_mode som
 ```
 
+### Reasoning Models (e.g. GPT-5.1)
+
+```bash
+# Screenshots are sent together with the prompt, as for any other model
+uv run python run_module.py --model_name gpt-5.1 --summary_model_name gpt-5.1 \
+    --reasoning_effort high --text_verbosity low --som_mode som
+```
+
+- `--reasoning_effort`: `none` | `low` | `medium` | `high`. Leave it empty to send no reasoning setting.
+- `temperature` is not sent while reasoning is on (`low`/`medium`/`high`), since reasoning models reject it.
+- With `--use_openrouter`, the effort is passed as `reasoning.effort` in the request body.
+
 ---
 
 ## Architecture
